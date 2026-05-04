@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Уран — улучшенная версия</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  background: radial-gradient(circle at top, #081a3a, #000);
+  overflow:hidden;
+}canvas{ position:fixed; top:0; left:0; z-index:-1; }
+
+.panel{ position:fixed; bottom:15px; left:50%; transform:translateX(-50%); width:92%; max-width:650px; background:rgba(10,20,50,0.45); border:1px solid rgba(120,180,255,0.2); border-radius:16px; padding:14px; backdrop-filter:blur(12px); text-align:center; }
+
+h2{margin:0 0 6px 0} p{margin:4px 0;font-size:13px}
+
+nav{ position:fixed; top:0; width:100%; display:flex; justify-content:center; gap:8px; padding:10px; background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); }
+
+nav button{ background:rgba(80,140,255,0.25); border:none; color:white; padding:7px 10px; border-radius:8px; font-size:12px; }
+
+nav button:hover{background:rgba(120,180,255,0.4)} </style>
+
+</head>
+<body><canvas id="c"></canvas>
+
+<nav>
+<button onclick="selectPlanet(0)">Солнце</button>
+<button onclick="selectPlanet(7)">Уран</button>
+<button onclick="selectPlanet(3)">Земля</button>
+</nav><div class="panel">
+<h2 id="name">Уран</h2>
+<p id="info">Ледяной гигант</p>
+<p id="details">Нажми на планету или кнопку сверху</p>
+</div><script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+const cx=canvas.width/2;
+const cy=canvas.height/2;
+
+const planets=[
+{name:"Солнце",r:30,color:"#ffdd55",info:"Центр системы",details:"Источник энергии всей системы",orbit:0,speed:0},
+{name:"Меркурий",r:4,color:"gray",info:"маленькая планета",details:"очень горячая и без атмосферы",orbit:60,speed:0.04},
+{name:"Венера",r:8,color:"orange",info:"самая горячая",details:"парниковый эффект",orbit:90,speed:0.03},
+{name:"Земля",r:9,color:"blue",info:"наш дом",details:"есть жизнь и вода",orbit:120,speed:0.02},
+{name:"Марс",r:7,color:"red",info:"красная планета",details:"возможна жизнь в прошлом",orbit:150,speed:0.018},
+{name:"Юпитер",r:18,color:"#d9a066",info:"гигант",details:"самая большая планета",orbit:200,speed:0.01},
+{name:"Сатурн",r:16,color:"#e6c27a",info:"кольца",details:"красивые кольца из льда",orbit:240,speed:0.008},
+{name:"Уран",r:13,color:"#7ad0ff",info:"ледяной гигант",details:"наклон 98°, вращается на боку, 27 спутников, −224°C",orbit:280,speed:0.006},
+{name:"Нептун",r:13,color:"#2f6fff",info:"дальний гигант",details:"самые сильные ветра",orbit:320,speed:0.005}
+];
+
+let angles=planets.map(()=>Math.random()*Math.PI*2);
+let selected=7;
+
+function selectPlanet(i){
+  selected=i;
+  document.getElementById('name').innerText=planets[i].name;
+  document.getElementById('info').innerText=planets[i].info;
+  document.getElementById('details').innerText=planets[i].details;
+}
+
+const stars=Array(200).fill().map(()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*1.2
+}));
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle="white";
+  for(let s of stars){
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+    s.y+=0.2;
+    if(s.y>canvas.height)s.y=0;
+  }
+
+  ctx.beginPath();
+  ctx.fillStyle=planets[0].color;
+  ctx.shadowBlur=25;
+  ctx.shadowColor="#ffdd55";
+  ctx.arc(cx,cy,planets[0].r,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur=0;
+
+  planets.forEach((p,i)=>{
+    if(i===0)return;
+
+    angles[i]+=p.speed;
+
+    const x=cx+Math.cos(angles[i])*p.orbit;
+    const y=cy+Math.sin(angles[i])*p.orbit;
+
+    ctx.beginPath();
+    ctx.fillStyle=p.color;
+    ctx.arc(x,y,p.r,0,Math.PI*2);
+    ctx.fill();
+
+    if(i===selected){
+      ctx.beginPath();
+      ctx.strokeStyle="white";
+      ctx.arc(x,y,p.r+5,0,Math.PI*2);
+      ctx.stroke();
+    }
+  });
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+selectPlanet(7);
+</script></body>
+</html>
